@@ -1368,11 +1368,14 @@ function revealNew(taskId){
   const el=document.querySelector('#rows .row[data-id="'+taskId+'"]'); if(!el) return;
   $('#rows').scrollTop=0; el.scrollIntoView({block:'nearest'}); el.classList.add('flash');
 }
+// "EVT-20260910 · EVT-20260910 TopBeauty…" → "EVT-20260910 TopBeauty…": the name already starts with the code (Seek 12-01)
+function codeLab(code,name){ name=name||''; if(!code) return name; return (name===code||name.indexOf(code+' ')===0)?name:code+' · '+name; }
+function dedupLab(s){ s=String(s==null?'':s); const i=s.indexOf(' · '); return i>0?codeLab(s.slice(0,i),s.slice(i+3)):s; }
 function buildTargets(){
   const t=S.targets||[];
   // no default: an untouched list used to file the item under the first booking (Adrian 11-06 #17)
   $('#mTarget').innerHTML='<option value="" data-kind="" selected>— Pick where this goes —</option>'+t.map(function(x){
-    return '<option value="'+x.project_id+'" data-kind="'+x.kind+'">'+esc(x.label)+'</option>'; }).join('');
+    return '<option value="'+x.project_id+'" data-kind="'+x.kind+'">'+esc(dedupLab(x.label))+'</option>'; }).join('');
   $('#mNote').innerHTML = 'Anyone can add work under a booking: retainer posts, tech tasks, bonus items. It shows on the sales admin\u2019s Jobs page and counts as <b>unbooked</b> effort in margin.';
   $('#mIOpick').style.display='none';
   syncKindUI();
@@ -1450,13 +1453,13 @@ $('#ncMake').onclick=async function(){
   if(S!==s0) return;   // View as / Exit meanwhile: not adding it to someone else's list
   const d=r.data, moved=sel.value!==tgt0||selTask!==task0;   // the user picked something else while it was being created: leave their pick alone
   let opt=sel.querySelector('option[value="'+d.project_id+'"]');
-  if(!opt){ opt=document.createElement('option'); opt.value=d.project_id; opt.dataset.kind=k; opt.textContent=(d.code?d.code+' · ':'')+d.name; sel.appendChild(opt); }
+  if(!opt){ opt=document.createElement('option'); opt.value=d.project_id; opt.dataset.kind=k; opt.textContent=codeLab(d.code,d.name); sel.appendChild(opt); }
   if(!moved){ sel.value=d.project_id; $('#mIOpick').style.display='none'; syncKindUI(); }
   if(ncFields()===typed0){   // a second campaign typed in the meantime stays in the form
     $('#ncForm').style.display='none'; $('#ncPreview').style.display='none';
     ['#ncCamp','#ncBrand','#ncSales','#ncPM'].forEach(function(id){ $(id).value=''; }); }
   if(k==='pitching'){
-    const lab=(d.code?d.code+' · ':'')+d.name;
+    const lab=codeLab(d.code,d.name);
     (d.task_list||[]).slice().reverse().forEach(function(x){
       if(!TASK[x.task_id]) TASK[x.task_id]={ task_id:x.task_id, project_id:d.project_id, name:x.name, client:lab, io:null, page:null, kind:'pitching',
         roles:['manual'], live:true, booked:false, internal:false, suggest:null };
