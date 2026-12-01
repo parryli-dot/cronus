@@ -3205,7 +3205,7 @@ function admRules(b){
     tr.querySelector('.rPer').value,tr.querySelector('.rDow').value,tr.querySelector('.rDom').value,tr.querySelector('.rGrp').value,tr.querySelector('.rNot').value]; };
   const keep={};   // rows with unsaved changes: put them back after the list is rebuilt
   b.querySelectorAll('tbody tr[data-r]').forEach(function(tr){ if(tr.querySelector('.sv2.dirty')) keep[tr.dataset.r]=rv(tr); });
-  b.innerHTML='<div class="caveat"><b>Mail is live.</b> A tick runs every morning at 09:00 Hong Kong time and sends the rules that are due that day: '+
+  b.innerHTML='<div class="caveat"><b>Mail is live.</b> A tick runs every day at 15:00 Hong Kong time and sends the rules that are due that day: '+
    'weekly rules on their weekday, monthly rules on their day of the month or on the last working day (the last Mon–Fri; public holidays still count as working days). Each person gets one mail per rule per period. '+
    'Use <b>Test</b> to see exactly who a rule would notify right now, without sending anything.</div>'+
    '<div class="tblwrap"><table class="adm"><thead><tr><th>State</th><th>Condition</th><th class="n">Threshold</th>'+
